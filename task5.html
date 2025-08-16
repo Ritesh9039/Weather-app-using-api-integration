@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to top, #6dd5ed, #2193b0);
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 200px;
+      border-radius: 5px;
+      border: none;
+      margin: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background-color: #333;
+      color: white;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    #weather {
+      margin-top: 30px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      display: inline-block;
+      min-width: 300px;
+    }
+
+    .info {
+      font-size: 20px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌦️ Weather App</h1>
+
+  <input type="text" id="cityInput" placeholder="Enter city name" />
+  <button onclick="getWeatherByCity()">Search</button>
+  <button onclick="getWeatherByLocation()">📍 Use My Location</button>
+
+  <div id="weather"></div>
+
+  <script>
+    const API_KEY = "ff4ebd9a9a7832743cec232900aec145"; 
+
+    function displayWeather(data) {
+      const weatherDiv = document.getElementById("weather");
+      if (!data || data.cod !== 200) {
+        weatherDiv.innerHTML = "<p>❌ Location not found. Please try again.</p>";
+        return;
+      }
+
+      weatherDiv.innerHTML = `
+        <div class="info"><strong>📍 Location:</strong> ${data.name}, ${data.sys.country}</div>
+        <div class="info"><strong>🌡 Temperature:</strong> ${data.main.temp}°C</div>
+        <div class="info"><strong>☁️ Condition:</strong> ${data.weather[0].description}</div>
+        <div class="info"><strong>💧 Humidity:</strong> ${data.main.humidity}%</div>
+        <div class="info"><strong>🌬 Wind:</strong> ${data.wind.speed} m/s</div>
+      `;
+    }
+
+    async function getWeatherByCity() {
+      const cityInput = document.getElementById("cityInput").value.trim();
+      if (!cityInput) {
+        alert("Please enter a city name.");
+        return;
+      }
+
+      const city = encodeURIComponent(cityInput);
+
+      try {
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`);
+        const data = await res.json();
+        displayWeather(data);
+      } catch (error) {
+        console.error(error);
+        alert("⚠️ Error fetching weather data.");
+      }
+    }
+
+    function getWeatherByLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(async position => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+
+          try {
+            const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`);
+            const data = await res.json();
+            displayWeather(data);
+          } catch (error) {
+            console.error(error);
+            alert("⚠️ Error fetching weather by location.");
+          }
+        }, () => {
+          alert("Location access denied.");
+        });
+      } else {
+        alert("Geolocation is not supported by this browser.");
+      }
+    }
+  </script>
+
+</body>
+</html>
